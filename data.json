@@ -1,0 +1,28 @@
+{
+    "sprint": {
+      "name": "Sprint 1",
+      "goal": "Build the core login and dashboard features",
+      "start_date": "2025-01-01",
+      "end_date": "2025-01-14",
+      "health": "green"
+    },
+    "tasks": [
+      {"id": 1, "title": "Design login page UI", "points": 3, "status": "done", "assignee": "Alex"},
+      {"id": 2, "title": "Build authentication API", "points": 5, "status": "in-progress", "assignee": "Sam"},
+      {"id": 3, "title": "Write unit tests for auth", "points": 3, "status": "todo", "assignee": "Jordan"},
+      {"id": 4, "title": "Set up CI/CD pipeline", "points": 5, "status": "todo", "assignee": "Alex"},
+      {"id": 5, "title": "Database schema design", "points": 2, "status": "done", "assignee": "Sam"}
+    ],
+    "retro": [
+      {"id": 1, "type": "good", "text": "Great team communication this sprint!"},
+      {"id": 2, "type": "improve", "text": "Need better estimation on backend tasks"},
+      {"id": 3, "type": "action", "text": "Add 30min buffer to all story point estimates"}
+    ],
+    "velocity": [
+      {"sprint": "Sprint 1", "planned": 18, "completed": 16},
+      {"sprint": "Sprint 2", "planned": 20, "completed": 20},
+      {"sprint": "Sprint 3", "planned": 22, "completed": 18},
+      {"sprint": "Sprint 4", "planned": 20, "completed": 21},
+      {"sprint": "Sprint 5", "planned": 24, "completed": 22}
+    ]
+  }

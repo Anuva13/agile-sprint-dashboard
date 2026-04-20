@@ -1,0 +1,16 @@
+# Virtual environment — never upload this to GitHub
+myenv/
+
+# Python cache files — not needed
+__pycache__/
+*.pyc
+*.pyo
+
+# Mac system files — not needed
+.DS_Store
+
+# Environment variables (API keys etc) — never upload!
+.env
+
+# VS Code settings
+.vscode/

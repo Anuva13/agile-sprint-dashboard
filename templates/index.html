@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agile Sprint Dashboard</title>
+
+  <!-- Google Fonts — distinctive typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <!-- Chart.js — free charting library for our graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Our CSS file -->
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  SIDEBAR NAVIGATION                        -->
+  <!-- ══════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">⚡</div>
+      <div>
+        <div class="logo-text">AgileDash</div>
+        <div class="logo-sub">Sprint Manager</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showSection('overview')" href="#">
+        <span class="nav-icon">📊</span> Overview
+      </a>
+      <a class="nav-item" onclick="showSection('kanban')" href="#">
+        <span class="nav-icon">🗂️</span> Kanban Board
+      </a>
+      <a class="nav-item" onclick="showSection('retro')" href="#">
+        <span class="nav-icon">🔄</span> Retrospective
+      </a>
+      <a class="nav-item" onclick="showSection('velocity')" href="#">
+        <span class="nav-icon">📈</span> Velocity
+      </a>
+    </nav>
+
+    <!-- Sprint health indicator in sidebar -->
+    <div class="sidebar-health">
+      <div class="health-label">Sprint Health</div>
+      <div class="health-dot" id="sidebar-health-dot"></div>
+      <div class="health-text" id="sidebar-health-text">Loading...</div>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  MAIN CONTENT AREA                         -->
+  <!-- ══════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="page-title">Sprint Overview</h1>
+        <p class="page-sub" id="sprint-goal-display">Loading sprint goal...</p>
+      </div>
+      <div class="topbar-right">
+        <span class="sprint-badge" id="sprint-name-badge">—</span>
+        <button class="btn-primary" onclick="openModal('sprint-modal')">✏️ Edit Sprint</button>
+      </div>
+    </header>
+
+    <!-- ── SECTION 1: OVERVIEW ── -->
+    <section id="section-overview" class="section active">
+
+      <!-- Stat cards row -->
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-done">—</div>
+          <div class="stat-label">Tasks Done</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-value" id="stat-inprog">—</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-value" id="stat-todo">—</div>
+          <div class="stat-label">To Do</div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value" id="stat-points">—</div>
+          <div class="stat-label">Points Done</div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Sprint Progress</span>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-sub" id="progress-sub">Loading...</div>
+      </div>
+
+      <!-- Burndown chart -->
+      <div class="chart-card">
+        <div class="chart-title">Burndown Chart</div>
+        <canvas id="burndownChart" height="100"></canvas>
+      </div>
+
+    </section>
+
+    <!-- ── SECTION 2: KANBAN BOARD ── -->
+    <section id="section-kanban" class="section hidden">
+
+      <div class="section-actions">
+        <button class="btn-primary" onclick="openModal('task-modal')">+ Add Task</button>
+      </div>
+
+      <div class="kanban-board">
+
+        <!-- TO DO column -->
+        <div class="kanban-col" id="col-todo">
+          <div class="col-header todo-header">
+            <span>📋 To Do</span>
+            <span class="col-count" id="count-todo">0</span>
+          </div>
+          <div class="col-body" id="tasks-todo"></div>
+        </div>
+
+        <!-- IN PROGRESS column -->
+        <div class="kanban-col" id="col-inprogress">
+          <div class="col-header inprog-header">
+            <span>🔄 In Progress</span>
+            <span class="col-count" id="count-inprog">0</span>
+          </div>
+          <div class="col-body" id="tasks-inprogress"></div>
+        </div>
+
+        <!-- DONE column -->
+        <div class="kanban-col" id="col-done">
+          <div class="col-header done-header">
+            <span>✅ Done</span>
+            <span class="col-count" id="count-done">0</span>
+          </div>
+          <div class="col-body" id="tasks-done"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── SECTION 3: RETROSPECTIVE ── -->
+    <section id="section-retro" class="section hidden">
+
+      <div class="section-actions">
+        <button class="btn-green" onclick="openRetroModal('good')">+ What Went Well</button>
+        <button class="btn-yellow" onclick="openRetroModal('improve')">+ To Improve</button>
+        <button class="btn-blue" onclick="openRetroModal('action')">+ Action Item</button>
+      </div>
+
+      <div class="retro-board">
+
+        <div class="retro-col">
+          <div class="retro-col-header green-header">😊 What Went Well</div>
+          <div id="retro-good"></div>
+        </div>
+
+        <div class="retro-col">
+          <div class="retro-col-header yellow-header">🤔 To Improve</div>
+          <div id="retro-improve"></div>
+        </div>
+
+        <div class="retro-col">
+          <div class="retro-col-header blue-header">🎯 Action Items</div>
+          <div id="retro-action"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── SECTION 4: VELOCITY ── -->
+    <section id="section-velocity" class="section hidden">
+      <div class="chart-card tall">
+        <div class="chart-title">Team Velocity — Planned vs Completed</div>
+        <canvas id="velocityChart" height="120"></canvas>
+      </div>
+      <div class="section-actions" style="margin-top:16px">
+        <button class="btn-primary" onclick="openModal('velocity-modal')">+ Add Sprint Data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  MODALS (popup forms)                      -->
+  <!-- ══════════════════════════════════════════ -->
+
+  <!-- Edit Sprint Modal -->
+  <div id="sprint-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✏️ Edit Sprint Details</h3>
+        <button class="modal-close" onclick="closeModal('sprint-modal')">✕</button>
+      </div>
+      <label>Sprint Name</label>
+      <input type="text" id="m-sprint-name" placeholder="e.g. Sprint 6"/>
+      <label>Sprint Goal</label>
+      <input type="text" id="m-sprint-goal" placeholder="What will you achieve?"/>
+      <label>Start Date</label>
+      <input type="date" id="m-sprint-start"/>
+      <label>End Date</label>
+      <input type="date" id="m-sprint-end"/>
+      <label>Sprint Health</label>
+      <select id="m-sprint-health">
+        <option value="green">🟢 Green — On Track</option>
+        <option value="yellow">🟡 Yellow — Some Risks</option>
+        <option value="red">🔴 Red — Needs Attention</option>
+      </select>
+      <button class="btn-primary full" onclick="saveSprint()">Save Sprint</button>
+    </div>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div id="task-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>+ Add New Task</h3>
+        <button class="modal-close" onclick="closeModal('task-modal')">✕</button>
+      </div>
+      <label>Task Title</label>
+      <input type="text" id="m-task-title" placeholder="e.g. Build login API"/>
+      <label>Assignee</label>
+      <input type="text" id="m-task-assignee" placeholder="e.g. Alex"/>
+      <label>Story Points</label>
+      <input type="number" id="m-task-points" min="1" max="13" value="3"/>
+      <label>Status</label>
+      <select id="m-task-status">
+        <option value="todo">📋 To Do</option>
+        <option value="in-progress">🔄 In Progress</option>
+        <option value="done">✅ Done</option>
+      </select>
+      <button class="btn-primary full" onclick="saveTask()">Add Task</button>
+    </div>
+  </div>
+
+  <!-- Add Retro Item Modal -->
+  <div id="retro-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="retro-modal-title">+ Add Retro Item</h3>
+        <button class="modal-close" onclick="closeModal('retro-modal')">✕</button>
+      </div>
+      <input type="hidden" id="m-retro-type"/>
+      <label>What do you want to say?</label>
+      <textarea id="m-retro-text" rows="3" placeholder="Type your thoughts..."></textarea>
+      <button class="btn-primary full" onclick="saveRetro()">Add to Board</button>
+    </div>
+  </div>
+
+  <!-- Add Velocity Modal -->
+  <div id="velocity-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📈 Add Sprint Velocity</h3>
+        <button class="modal-close" onclick="closeModal('velocity-modal')">✕</button>
+      </div>
+      <label>Sprint Name</label>
+      <input type="text" id="m-vel-sprint" placeholder="e.g. Sprint 6"/>
+      <label>Planned Points</label>
+      <input type="number" id="m-vel-planned" placeholder="e.g. 24"/>
+      <label>Completed Points</label>
+      <input type="number" id="m-vel-completed" placeholder="e.g. 21"/>
+      <button class="btn-primary full" onclick="saveVelocity()">Save</button>
+    </div>
+  </div>
+
+  <!-- Our JavaScript file -->
+  <script src="/static/app.js"></script>
+
+</body>
+</html>
